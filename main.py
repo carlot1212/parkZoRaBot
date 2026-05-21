@@ -67,12 +67,14 @@ async def add(ctx):
 async def remove(ctx): 
     await remove_groceries(ctx, bot)
 
-# def get_time(current_time):
-#     if time.localtime().tm_isdst:
-#         converted_time = datetime.time(hour=current_time + 9, minute=0)
-#     else:
-#         converted_time = datetime.time(hour=current_time + 8, minute=0)
-#     return converted_time
+def get_time(current_time):
+    if not isinstance(current_time, int):
+        raise TypeError('current_time must be an integer hour')
+
+    offset = 9 if time.localtime().tm_isdst else 8
+    base_dt = datetime.datetime.now().replace(hour=current_time % 24, minute=0, second=0, microsecond=0)
+    converted_dt = base_dt + datetime.timedelta(hours=offset)
+    return converted_dt.time()
 
 @tasks.loop(time=datetime.time(hour=18, minute=0))
 async def period_reminder():
@@ -82,7 +84,7 @@ async def period_reminder():
 async def monthly_rent_task():
     await send_monthly_rent_reminder(bot)
 
-@tasks.loop(time=datetime.time(hour=16, minute=0))
+@tasks.loop(time=get_time(9))
 async def habits_reminder():
     await daily_habits_reminder(bot)
 
