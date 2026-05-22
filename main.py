@@ -33,12 +33,8 @@ bot = commands.Bot(command_prefix='!', intents=intents)
 async def on_ready():
     print(f"We are ready to go in, {bot.user.name}")
 
-    if not period_reminder.is_running():
-        period_reminder.start()
-    if not monthly_rent_task.is_running():
-        monthly_rent_task.start()
-    if not habits_reminder.is_running():
-        habits_reminder.start()
+    if not reminders.is_running():
+        reminders.start()
 
 @bot.event
 async def on_member_join(member):
@@ -76,17 +72,11 @@ def get_time(current_time):
     converted_dt = base_dt + datetime.timedelta(hours=offset)
     return converted_dt.time()
 
-@tasks.loop(time=datetime.time(hour=18, minute=0))
-async def period_reminder():
-    await weekly_period_reminder(bot)
-
-@tasks.loop(time=datetime.time(hour=18, minute=30))  # Changed to 18:30 to avoid conflict
-async def monthly_rent_task():
-    await send_monthly_rent_reminder(bot)
-
 @tasks.loop(time=get_time(9))
-async def habits_reminder():
+async def reminders():
     await daily_habits_reminder(bot)
+    await weekly_period_reminder(bot)
+    await send_monthly_rent_reminder(bot)
 
 
 webserver.keep_alive()
