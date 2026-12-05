@@ -1,10 +1,8 @@
-from concurrent.futures import thread
 import logging
 from dotenv import load_dotenv
 import os
-import webserver
 import datetime
-import time
+from zoneinfo import ZoneInfo
 
 import discord
 from discord.ext import commands, tasks
@@ -63,21 +61,13 @@ async def add(ctx):
 async def remove(ctx): 
     await remove_groceries(ctx, bot)
 
-def get_time(current_time):
-    if not isinstance(current_time, int):
-        raise TypeError('current_time must be an integer hour')
+REMINDER_TIME = datetime.time(hour=9, tzinfo=ZoneInfo("America/Los_Angeles"))
 
-    offset = 9 if time.localtime().tm_isdst else 8
-    base_dt = datetime.datetime.now().replace(hour=current_time % 24, minute=0, second=0, microsecond=0)
-    converted_dt = base_dt + datetime.timedelta(hours=offset)
-    return converted_dt.time()
-
-@tasks.loop(time=get_time(9))
+@tasks.loop(time=REMINDER_TIME)
 async def reminders():
     await daily_habits_reminder(bot)
     await weekly_period_reminder(bot)
     await send_monthly_rent_reminder(bot)
 
 
-webserver.keep_alive()
 bot.run(token, log_handler=handler, log_level=logging.DEBUG)
