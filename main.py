@@ -9,6 +9,7 @@ from discord.ext import commands, tasks
 
 from scoring import player_scoring
 from groceries import add_groceries, remove_groceries
+from riot import show_match_history
 from reminders import (
     weekly_period_reminder,
     daily_habits_reminder,
@@ -60,6 +61,10 @@ async def add(ctx):
 @bot.command()
 async def remove(ctx): 
     await remove_groceries(ctx, bot)
+
+@bot.command()
+async def matches(ctx, *, riot_id: str):
+    await show_match_history(ctx, riot_id)
 
 REMINDER_TIME = datetime.time(hour=9, tzinfo=ZoneInfo("America/Los_Angeles"))
 
