@@ -9,7 +9,6 @@ from discord.ext import commands, tasks
 
 from scoring import player_scoring
 from groceries import add_groceries, remove_groceries
-from loss_alert import check_loss_streak
 from reminders import (
     weekly_period_reminder,
     daily_habits_reminder,
@@ -34,9 +33,6 @@ async def on_ready():
 
     if not reminders.is_running():
         reminders.start()
-
-    if not loss_alert.is_running():
-        loss_alert.start()
 
 @bot.event
 async def on_member_join(member):
@@ -72,10 +68,6 @@ async def reminders():
     await daily_habits_reminder(bot)
     await weekly_period_reminder(bot)
     await send_monthly_rent_reminder(bot)
-
-@tasks.loop(minutes=30)
-async def loss_alert():
-    await check_loss_streak(bot)
 
 
 bot.run(token, log_handler=handler, log_level=logging.DEBUG)
